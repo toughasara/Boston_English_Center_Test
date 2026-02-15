@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg-page: #f8fafc;
+            --text-heading: #0f172a;
+            --text-body: #475569;
+            --border-light: #e2e8f0;
+        }
+
+        html.dark {
+            --bg-page: #0f172a;
+            --text-heading: #f1f5f9;
+            --text-body: #94a3b8;
+            --border-light: #334155;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-page);
+            color: var(--text-heading);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            position: relative;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.05) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        html.dark .ambient-bg {
+            background:
+                radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.10) 0%, transparent 50%);
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1100px;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .unit-badge {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #eef2ff;
+            border: 1px solid #e0e7ff;
+            border-radius: 9999px;
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .unit-badge {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: rgba(79, 70, 229, 0.2);
+            color: #818cf8;
+        }
+
+        .hero-title {
+            font-size: 5.5rem;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            color: var(--text-heading);
+            margin-bottom: 2rem;
+            opacity: 0;
+        }
+
+        .highlight-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-body);
+            font-weight: 500;
+            line-height: 1.6;
+            max-width: 560px;
+            margin: 0 auto 3rem;
+            opacity: 0;
+        }
+
+        .cta-line {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+        }
+
+        .cta-line-bar {
+            height: 1px;
+            width: 80px;
+            background: linear-gradient(90deg, transparent, #c7d2fe, transparent);
+        }
+
+        html.dark .cta-line-bar {
+            background: linear-gradient(90deg, transparent, #4338ca, transparent);
+        }
+
+        .cta-line-text {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #818cf8;
+        }
+
+        html.dark .cta-line-text {
+            color: #6366f1;
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, #4338ca 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.3);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        .icon-circle {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .start-btn:hover .icon-circle {
+            transform: rotate(12deg) scale(1.1);
+        }
+
+        @media (max-width: 1024px) {
+            body { overflow-y: auto; height: auto; padding: 2rem 0; }
+            .slide-container { padding: 2rem; }
+            .hero-title { font-size: 3.5rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+        }
+
+        @media (max-width: 640px) {
+            .slide-container { padding: 1.5rem; }
+            .hero-title { 
+                font-size: 2.5rem; 
+                letter-spacing: -0.03em;
+            }
+            .hero-subtitle { font-size: 1rem; }
+            .unit-badge { 
+                font-size: 0.65rem; 
+                padding: 0.5rem 1rem; 
+            }
+            .start-btn { 
+                padding: 1rem 2rem; 
+                font-size: 1rem; 
+            }
+            .icon-circle { 
+                width: 2rem; 
+                height: 2rem; 
+                font-size: 1rem; 
+            }
+            .cta-line-bar { width: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+
+<div class="slide-container">
+    <div class="unit-badge">Introduction</div>
+    
+    <h1 class="hero-title">
+        Hello! <br>
+        <span class="highlight-gradient">Let's Introduce</span> <br>
+        Ourselves
+    </h1>
+
+    <p class="hero-subtitle">
+        Welcome to your English learning journey! Let's start by getting to know each other.
+    </p>
+
+    <div class="cta-line">
+        <div class="cta-line-bar"></div>
+        <span class="cta-line-text">Ready to Begin?</span>
+        <div class="cta-line-bar"></div>
+    </div>
+
+    <button class="start-btn" id="start-btn">
+        <span>Start Lesson</span>
+        <span class="icon-circle">🚀</span>
+    </button>
+</div>
+
+<script>
+    window.setTheme = (mode) => {
+        if (mode === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const tl = gsap.timeline({ delay: 0.2 });
+
+        tl.to(".unit-badge", { 
+            opacity: 1, 
+            y: -10, 
+            duration: 0.5, 
+            ease: "back.out(1.7)" 
+        })
+        .to(".hero-title", { 
+            opacity: 1, 
+            y: -15, 
+            duration: 0.6, 
+            ease: "power4.out" 
+        }, "-=0.3")
+        .to(".hero-subtitle", { 
+            opacity: 1, 
+            y: -10, 
+            duration: 0.5, 
+            ease: "power3.out" 
+        }, "-=0.3")
+        .to(".cta-line", { 
+            opacity: 1, 
+            duration: 0.4 
+        }, "-=0.2")
+        .to(".start-btn", { 
+            opacity: 1, 
+            scale: 1, 
+            duration: 0.5, 
+            ease: "back.out(1.7)" 
+        }, "-=0.2");
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            const outTl = gsap.timeline({
+                onComplete: () => {
+                    if (window.parent && typeof window.parent.nextSlide === 'function') {
+                        window.parent.nextSlide();
+                    }
+                }
+            });
+
+            outTl.to(".hero-title", { y: -50, opacity: 0, duration: 0.4, ease: "power2.in" })
+                .to(".hero-subtitle", { y: 20, opacity: 0, duration: 0.3 }, "-=0.3")
+                .to(".unit-badge, .cta-line", { opacity: 0, duration: 0.2 }, "-=0.3")
+                .to(".start-btn", { scale: 0.8, opacity: 0, duration: 0.3, ease: "power2.in" }, "-=0.3");
+        });
+    });
+</script>
+</body>
+</html>

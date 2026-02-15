@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formal & Informal Greetings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        :root {
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.2);
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --border-ui: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --card-formal: #eef2ff;
+            --card-informal: #f0f9ff;
+        }
+
+        html.dark {
+            --bg-body: #0a0e1a;
+            --surface: #0f1729;
+            --border-ui: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --card-formal: rgba(79, 70, 229, 0.08);
+            --card-informal: rgba(59, 130, 246, 0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2.5rem;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        html.dark .ambient-bg {
+            background:
+                radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+        }
+
+        .unit-badge {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #eef2ff;
+            border: 1px solid #e0e7ff;
+            border-radius: 9999px;
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .unit-badge {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: rgba(79, 70, 229, 0.2);
+            color: #818cf8;
+        }
+
+        .main-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .highlight-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 3rem;
+        }
+
+        .greetings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2.5rem;
+            width: 100%;
+            max-width: 1300px;
+        }
+
+        .category-section {
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        html.dark .category-section {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .category-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #4f46e5, #3b82f6);
+        }
+
+        .category-section.informal::before {
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-ui);
+        }
+
+        .category-title {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .category-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: rgba(79, 70, 229, 0.15);
+        }
+
+        html.dark .category-number {
+            color: rgba(99, 102, 241, 0.2);
+        }
+
+        .informal .category-number {
+            color: rgba(59, 130, 246, 0.15);
+        }
+
+        html.dark .informal .category-number {
+            color: rgba(59, 130, 246, 0.2);
+        }
+
+        .greetings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .greeting-item {
+            background: var(--card-formal);
+            border: 2px solid transparent;
+            border-radius: 1.25rem;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 1;
+        }
+
+        html.dark .greeting-item {
+            background: rgba(30, 41, 59, 0.4);
+            border-color: rgba(51, 65, 85, 0.6);
+        }
+
+        .informal .greeting-item {
+            background: var(--card-informal);
+        }
+
+        .greeting-item:hover {
+            transform: translateX(8px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.15);
+        }
+
+        .informal .greeting-item:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.15);
+        }
+
+        .greeting-item:active {
+            transform: translateX(4px) scale(0.98);
+        }
+
+        .greeting-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.875rem;
+            background: rgba(79, 70, 229, 0.1);
+            border: 2px solid rgba(79, 70, 229, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .greeting-icon {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .informal .greeting-icon {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        html.dark .informal .greeting-icon {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.25);
+        }
+
+        .greeting-item:hover .greeting-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .greeting-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .greeting-label {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .greeting-context {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.7;
+        }
+
+        .audio-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.875rem;
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        html.dark .audio-btn {
+            background: rgba(51, 65, 85, 0.6);
+            border-color: rgba(71, 85, 105, 0.5);
+        }
+
+        .greeting-item:hover .audio-btn {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .informal .greeting-item:hover .audio-btn {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .greeting-item.speaking {
+            border-color: var(--accent);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        html.dark .greeting-item.speaking {
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .informal .greeting-item.speaking {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        html.dark .informal .greeting-item.speaking {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .greeting-item.speaking .audio-btn {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .informal .greeting-item.speaking .audio-btn {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .static-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+
+        .greeting-item:hover .static-icon,
+        .greeting-item.speaking .static-icon {
+            color: white;
+        }
+
+        .greeting-item.speaking .static-icon {
+            display: none;
+        }
+
+        .wave-container {
+            display: none;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .greeting-item.speaking .wave-container {
+            display: flex;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 14px;
+            background: white;
+            border-radius: 2px;
+            animation: waveGrowth 0.6s infinite ease-in-out;
+        }
+
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+
+        @keyframes waveGrowth {
+            0%, 100% { height: 6px; }
+            50% { height: 16px; }
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4f46e5, #3b82f6);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 0 0 1.25rem 1.25rem;
+        }
+
+        .informal .progress-bar {
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+        }
+
+        @media (max-width: 1024px) {
+            body { padding: 2rem 1rem; overflow-y: auto; }
+            .main-title { font-size: 3rem; }
+            .greetings-grid { gap: 2rem; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1.5rem 1rem; }
+            .main-title { font-size: 2rem; }
+            .subtitle { font-size: 1rem; margin-bottom: 2rem; }
+            .greetings-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .category-section { padding: 1.5rem; }
+            .category-header { margin-bottom: 1.5rem; padding-bottom: 1rem; }
+            .category-title { font-size: 1.5rem; }
+            .category-number { font-size: 2rem; }
+            .greeting-item { padding: 1rem 1.25rem; }
+            .greeting-label { font-size: 1rem; }
+            .greeting-icon,
+            .audio-btn {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+
+<div class="w-full max-w-7xl flex flex-col items-center">
+    <div class="text-center mb-12">
+        <div class="unit-badge">Greetings Vocabulary</div>
+        <h1 class="main-title">
+            <span class="highlight-gradient">Formal</span> &amp; Informal <br> Greetings
+        </h1>
+        <p class="subtitle">
+            Click on any greeting to hear how it's pronounced in English
+        </p>
+    </div>
+
+    <div class="greetings-grid">
+        <div class="category-section formal">
+            <div class="category-header">
+                <h2 class="category-title">Formal Greetings</h2>
+            </div>
+            <div class="greetings-list" id="formalContainer"></div>
+        </div>
+
+        <div class="category-section informal">
+            <div class="category-header">
+                <h2 class="category-title">Informal Greetings</h2>
+            </div>
+            <div class="greetings-list" id="informalContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const formalGreetings = [
+        { label: "Good morning", context: "Morning greeting", emoji: "🌅", sound: "audios/greeting/gm.mpeg" },
+        { label: "Good afternoon", context: "Afternoon greeting", emoji: "☀️", sound: "audios/greeting/gf.mpeg" },
+        { label: "Good evening", context: "Evening greeting", emoji: "🌆", sound: "audios/greeting/gev.mpeg" },
+        { label: "How do you do?", context: "Very formal", emoji: "🤝", sound: "audios/greeting/hdyd.mpeg" },
+        { label: "Nice to meet you", context: "First meeting", emoji: "✨", sound: "audios/greeting/nicetomeet.mpeg" },
+        { label: "It is a pleasure to meet you", context: "Very formal", emoji: "💼", sound: "" },
+        { label: "How are you doing?", context: "Polite inquiry", emoji: "💬", sound: "" },
+        { label: "Good to see you", context: "Reunion", emoji: "👋", sound: "" },
+        { label: "It's an honor to meet you", context: "Respectful", emoji: "🎖️", sound: "" },
+        { label: "Pleased to meet you", context: "Professional", emoji: "🤵", sound: "" }
+    ];
+
+    const informalGreetings = [
+        { label: "Hi!", context: "Casual", emoji: "👋", sound: "audios/greeting/hi.mpeg" },
+        { label: "Hey!", context: "Friendly", emoji: "😄", sound: "audios/greeting/hey.mpeg" },
+        { label: "Hello!", context: "Standard", emoji: "👏", sound: "audios/greeting/hello.mpeg" },
+        { label: "What's up?", context: "Very casual", emoji: "🤙", sound: "audios/greeting/WhatsApp.mpeg" },
+        { label: "How's it going?", context: "Casual check-in", emoji: "😊", sound: "audios/greeting/howItGoing.mpeg" },
+        { label: "Howdy!", context: "American casual", emoji: "🤠", sound: "" },
+        { label: "How are ya?", context: "Casual", emoji: "👍", sound: "" },
+        { label: "What's new?", context: "Catching up", emoji: "🆕", sound: "" },
+        { label: "What's going on?", context: "Casual inquiry", emoji: "🔍", sound: "" },
+        { label: "How's everything?", context: "Friendly", emoji: "💭", sound: "" },
+        { label: "How's life?", context: "Personal", emoji: "🌟", sound: "" },
+        { label: "Long time no see!", context: "Reunion", emoji: "👀", sound: "" }
+    ];
+
+    function renderGreetings(items, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        
+        items.forEach((item) => {
+            const div = document.createElement('div');
+            div.className = "greeting-item";
+            div.onclick = () => handleInteraction(item, div);
+            div.innerHTML = `
+                <div class="greeting-icon">${item.emoji}</div>
+                <div class="greeting-content">
+                    <div class="greeting-label">${item.label}</div>
+                    <div class="greeting-context">${item.context}</div>
+                </div>
+                <div class="audio-btn">
+                    <svg class="static-icon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <div class="wave-container">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                </div>
+                <div class="progress-bar"></div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    let currentAudio = null;
+    let currentElement = null;
+
+    function handleInteraction(item, el) {
+        if (el.classList.contains('speaking')) {
+            stopAudio();
+            return;
+        }
+
+        stopAudio();
+        currentElement = el;
+
+        const cleanup = () => {
+            el.classList.remove('speaking');
+            if (el._progressInterval) clearInterval(el._progressInterval);
+            const progress = el.querySelector('.progress-bar');
+            if (progress) progress.style.width = '0%';
+            if (currentElement === el) currentElement = null;
+        };
+
+        const startProgress = (duration) => {
+            el.classList.add('speaking');
+            const progress = el.querySelector('.progress-bar');
+            let startTime = Date.now();
+            const totalDuration = (duration || 1) * 1000;
+
+            el._progressInterval = setInterval(() => {
+                let elapsed = Date.now() - startTime;
+                if (progress) progress.style.width = Math.min(elapsed / totalDuration * 100, 100) + '%';
+                if (elapsed >= totalDuration) clearInterval(el._progressInterval);
+            }, 16);
+        };
+
+        if (item.sound && item.sound.trim() !== "") {
+            const audio = new Audio(item.sound);
+            currentAudio = audio;
+            audio.onloadedmetadata = () => startProgress(audio.duration);
+            audio.onended = () => {
+                cleanup();
+                currentAudio = null;
+            };
+            audio.onerror = () => {
+                currentAudio = null;
+                runTTS(item.label, cleanup);
+            };
+            audio.play().catch(() => {
+                currentAudio = null;
+                runTTS(item.label, cleanup);
+            });
+        } else {
+            el.classList.add('speaking');
+            runTTS(item.label, cleanup);
+        }
+    }
+
+    function runTTS(text, onComplete) {
+        const synth = window.speechSynthesis;
+        const utterance = new SpeechSynthesisUtterance(text);
+        const estimatedDuration = (text.length * 0.15) + 0.3;
+
+        if (currentElement) {
+            let startTime = Date.now();
+            const totalDuration = estimatedDuration * 1000;
+            const progress = currentElement.querySelector('.progress-bar');
+            if (currentElement._progressInterval) clearInterval(currentElement._progressInterval);
+            currentElement._progressInterval = setInterval(() => {
+                let elapsed = Date.now() - startTime;
+                if (progress) progress.style.width = Math.min(elapsed / totalDuration * 100, 100) + '%';
+                if (elapsed >= totalDuration) clearInterval(currentElement._progressInterval);
+            }, 16);
+        }
+
+        utterance.rate = 0.9;
+        utterance.onend = onComplete;
+        utterance.onerror = onComplete;
+        synth.speak(utterance);
+    }
+
+    function stopAudio() {
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+        }
+        if (currentElement) {
+            currentElement.classList.remove('speaking');
+            if (currentElement._progressInterval) clearInterval(currentElement._progressInterval);
+            const progress = currentElement.querySelector('.progress-bar');
+            if (progress) progress.style.width = '0%';
+            currentElement = null;
+        }
+    }
+
+    window.setTheme = (mode) => {
+        if (mode === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+    };
+
+    window.stopSlideAudio = stopAudio;
+
+    renderGreetings(formalGreetings, 'formalContainer');
+    renderGreetings(informalGreetings, 'informalContainer');
+
+    document.addEventListener('DOMContentLoaded', () => {
+        window.speechSynthesis.getVoices();
+
+        const tl = gsap.timeline({ delay: 0.2 });
+        tl.from(".unit-badge", { opacity: 0, y: -10, duration: 0.5, ease: "back.out(1.7)" })
+            .from(".main-title", { opacity: 0, y: -15, duration: 0.6, ease: "power4.out" }, "-=0.3")
+            .from(".subtitle", { opacity: 0, y: -10, duration: 0.5, ease: "power3.out" }, "-=0.3")
+            .from(".greetings-grid", { opacity: 0, scale: 0.95, duration: 0.7, ease: "back.out(1.2)" }, "-=0.2");
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide 5 - Controlled Speaking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        :root {
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.2);
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --border-ui: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        html.dark {
+            --bg-body: #0a0e1a;
+            --surface: #0f1729;
+            --border-ui: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        html.dark .ambient-bg {
+            background:
+                radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+        }
+
+        .unit-badge {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #eef2ff;
+            border: 1px solid #e0e7ff;
+            border-radius: 9999px;
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .unit-badge {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: rgba(79, 70, 229, 0.2);
+            color: #818cf8;
+        }
+
+        .main-title {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .highlight-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 3rem;
+        }
+
+        .dialogue-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 3rem;
+            align-items: center;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .character-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .character-avatar {
+            width: 240px;
+            height: 240px;
+            border-radius: 2rem;
+            overflow: hidden;
+            border: 4px solid var(--border-ui);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        html.dark .character-avatar {
+            border-color: rgba(51, 65, 85, 0.6);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .character-avatar:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 60px rgba(79, 70, 229, 0.15);
+        }
+
+        .character-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .character-name {
+            padding: 0.75rem 1.5rem;
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        html.dark .character-name {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .dialogue-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .dialogue-bubble {
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            border-radius: 1.75rem;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: visible;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        html.dark .dialogue-bubble {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .arrow-indicator {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+        }
+
+        .dialogue-bubble.from-left .arrow-indicator {
+            left: -18px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 14px 18px 14px 0;
+            border-color: transparent var(--accent) transparent transparent;
+        }
+
+        html.dark .dialogue-bubble.from-left .arrow-indicator {
+            border-color: transparent #6366f1 transparent transparent;
+        }
+
+        .dialogue-bubble.from-right .arrow-indicator {
+            right: -18px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 14px 0 14px 18px;
+            border-color: transparent transparent transparent #3b82f6;
+        }
+
+        html.dark .dialogue-bubble.from-right .arrow-indicator {
+            border-color: transparent transparent transparent #60a5fa;
+        }
+
+        .dialogue-bubble:hover {
+            transform: scale(1.02) translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 40px rgba(79, 70, 229, 0.15);
+        }
+
+        .bubble-blue {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(79, 70, 229, 0.02));
+            border-left: 4px solid #4f46e5;
+        }
+
+        .bubble-mint {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.02));
+            border-right: 4px solid #10b981;
+        }
+
+        .bubble-purple {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(139, 92, 246, 0.02));
+            border-right: 4px solid #8b5cf6;
+        }
+
+        .bubble-yellow {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.05), rgba(251, 191, 36, 0.02));
+            border-left: 4px solid #fbbf24;
+        }
+
+        html.dark .bubble-blue {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(79, 70, 229, 0.05));
+        }
+
+        html.dark .bubble-mint {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        }
+
+        html.dark .bubble-purple {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.05));
+        }
+
+        html.dark .bubble-yellow {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(251, 191, 36, 0.05));
+        }
+
+        .dialogue-text {
+            flex: 1;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .audio-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        html.dark .audio-btn {
+            background: rgba(51, 65, 85, 0.6);
+            border-color: rgba(71, 85, 105, 0.5);
+        }
+
+        .dialogue-bubble:hover .audio-btn {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .audio-btn.playing {
+            background: var(--accent);
+            border-color: var(--accent);
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+        }
+
+        .audio-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--text-secondary);
+        }
+
+        .dialogue-bubble:hover .audio-icon,
+        .audio-btn.playing .audio-icon {
+            color: white;
+        }
+
+        .audio-btn.playing .audio-icon {
+            display: none;
+        }
+
+        .audio-wave {
+            display: none;
+            gap: 3px;
+            align-items: center;
+        }
+
+        .audio-btn.playing .audio-wave {
+            display: flex;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 16px;
+            background: white;
+            border-radius: 2px;
+            animation: wave 0.8s infinite ease-in-out;
+        }
+
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+
+        @keyframes wave {
+            0%, 100% { height: 6px; }
+            50% { height: 18px; }
+        }
+
+        @media (max-width: 1200px) {
+            .dialogue-layout {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .character-card {
+                flex-direction: row;
+                justify-content: center;
+            }
+            .character-avatar {
+                width: 120px;
+                height: 120px;
+            }
+            .arrow-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1.5rem 1rem; }
+            .main-title { font-size: 2.5rem; }
+            .subtitle { font-size: 1rem; margin-bottom: 2rem; }
+            .dialogue-bubble {
+                padding: 1.25rem 1.5rem;
+                flex-direction: column;
+                text-align: center;
+            }
+            .dialogue-text { font-size: 1.1rem; }
+            .audio-btn {
+                width: 48px;
+                height: 48px;
+            }
+            .character-avatar {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+
+<div class="w-full max-w-7xl flex flex-col items-center">
+    <div class="text-center mb-12">
+        <div class="unit-badge">Controlled Speaking</div>
+        <h1 class="main-title">
+            <span class="highlight-gradient">New Language</span><br>
+            Practice
+        </h1>
+        <p class="subtitle">
+            Learn how to introduce yourself clearly and confidently
+        </p>
+    </div>
+
+    <div class="dialogue-layout">
+        <div class="character-card">
+            <div class="character-avatar">
+                <img src="https://static.vecteezy.com/system/resources/thumbnails/026/375/249/small/ai-generative-portrait-of-confident-male-doctor-in-white-coat-and-stethoscope-standing-with-arms-crossed-and-looking-at-camera-photo.jpg" alt="Speaker 1">
+            </div>
+            <div class="character-name">Speaker 1</div>
+        </div>
+
+        <div class="dialogue-container" id="dialogueContainer"></div>
+
+        <div class="character-card">
+            <div class="character-avatar">
+                <img src="https://i.pinimg.com/736x/17/fa/44/17fa44e8d7f0d4a341f078b6c94a31ef.jpg" alt="Speaker 2">
+            </div>
+            <div class="character-name">Speaker 2</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dialogues = [
+        { text: "What's your job?", gender: "male", side: "left", color: "bubble-blue", sound: "" },
+        { text: "I am a ......", gender: "female", side: "right", color: "bubble-mint", sound: "" },
+        { text: "Are you a .........?", gender: "female", side: "right", color: "bubble-purple", sound: "" },
+        { text: "Yes, I am. / No, I am not.", gender: "male", side: "left", color: "bubble-yellow", sound: "" }
+    ];
+
+    const container = document.getElementById('dialogueContainer');
+    let currentBtn = null;
+
+    dialogues.forEach((d, index) => {
+        const bubble = document.createElement('div');
+        bubble.className = `dialogue-bubble ${d.color} from-${d.side}`;
+        bubble.innerHTML = `
+            <div class="arrow-indicator"></div>
+            <div class="dialogue-text">${d.text}</div>
+            <button onclick="handleInteraction(${index}, this)" class="audio-btn">
+                <svg class="audio-icon" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <div class="audio-wave">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </button>
+        `;
+        container.appendChild(bubble);
+    });
+
+    function handleInteraction(index, btn) {
+        if (btn.classList.contains('playing')) {
+            stopAudio();
+            return;
+        }
+
+        stopAudio();
+        currentBtn = btn;
+        btn.classList.add('playing');
+
+        const dialogue = dialogues[index];
+
+        const cleanup = () => {
+            if (currentBtn === btn) {
+                btn.classList.remove('playing');
+                currentBtn = null;
+            }
+        };
+
+        if (dialogue.sound && dialogue.sound.trim() !== "") {
+            const audio = new Audio(dialogue.sound);
+            audio.onended = cleanup;
+            audio.onerror = () => runTTS(dialogue.text, dialogue.gender, cleanup);
+            audio.play().catch(() => runTTS(dialogue.text, dialogue.gender, cleanup));
+        } else {
+            runTTS(dialogue.text, dialogue.gender, cleanup);
+        }
+    }
+
+    function runTTS(text, gender, onComplete) {
+        const synth = window.speechSynthesis;
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = synth.getVoices();
+
+        const preferred = gender === 'male'
+            ? voices.find(v => (v.name.includes('Male') || v.name.includes('David')) && v.lang.startsWith('en')) || voices[0]
+            : voices.find(v => (v.name.includes('Female') || v.name.includes('Zira')) && v.lang.startsWith('en')) || voices[0];
+
+        utter.voice = preferred;
+        utter.rate = 0.9;
+        utter.onend = onComplete;
+        utter.onerror = onComplete;
+        synth.speak(utter);
+    }
+
+    function stopAudio() {
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+        }
+        if (currentBtn) {
+            currentBtn.classList.remove('playing');
+            currentBtn = null;
+        }
+    }
+
+    window.setTheme = (mode) => {
+        if (mode === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+    };
+
+    window.stopSlideAudio = stopAudio;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        window.speechSynthesis.getVoices();
+
+        const tl = gsap.timeline({ delay: 0.2 });
+        tl.from(".unit-badge", { opacity: 0, y: -10, duration: 0.5, ease: "back.out(1.7)" })
+            .from(".main-title", { opacity: 0, y: -15, duration: 0.6, ease: "power4.out" }, "-=0.3")
+            .from(".subtitle", { opacity: 0, y: -10, duration: 0.5, ease: "power3.out" }, "-=0.3")
+            .from(".character-card", { opacity: 0, scale: 0.9, duration: 0.6, stagger: 0.2, ease: "back.out(1.5)" }, "-=0.2")
+            .to(".dialogue-bubble", { opacity: 1, scale: 1, duration: 0.5, stagger: 0.15, ease: "back.out(1.5)" }, "-=0.3");
+    });
+</script>
+
+</body>
+</html>

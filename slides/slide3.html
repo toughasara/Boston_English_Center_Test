@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Objectives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        :root {
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.2);
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --border-ui: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        html.dark {
+            --bg-body: #0f172a;
+            --surface: #1e293b;
+            --border-ui: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.05) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        html.dark .ambient-bg {
+            background:
+                radial-gradient(circle at 0% 0%, rgba(79, 70, 229, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.10) 0%, transparent 50%);
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .unit-badge {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background: #eef2ff;
+            border: 1px solid #e0e7ff;
+            border-radius: 9999px;
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .unit-badge {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: rgba(79, 70, 229, 0.2);
+            color: #818cf8;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .main-title {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .highlight-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .outcomes-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .outcomes-timeline::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 60px;
+            bottom: 60px;
+            width: 2px;
+            background: linear-gradient(to bottom, 
+                transparent,
+                var(--border-ui) 10%,
+                var(--border-ui) 90%,
+                transparent
+            );
+            z-index: 0;
+            opacity: 0;
+        }
+
+        .outcome-item {
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            border-radius: 1.75rem;
+            padding: 2rem 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            position: relative;
+            opacity: 0;
+            transform: translateX(-30px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1;
+        }
+
+        html.dark .outcome-item {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .outcome-item:hover {
+            border-color: var(--accent);
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(79, 70, 229, 0.15);
+        }
+
+        .marker-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .item-1 .marker-circle {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.05));
+            color: #818cf8;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .item-2 .marker-circle {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+            color: #34d399;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .item-3 .marker-circle {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(251, 191, 36, 0.05));
+            color: #fbbf24;
+            border: 2px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .item-4 .marker-circle {
+            background: linear-gradient(135deg, rgba(244, 114, 182, 0.15), rgba(244, 114, 182, 0.05));
+            color: #f472b6;
+            border: 2px solid rgba(244, 114, 182, 0.3);
+        }
+
+        .outcome-item:hover .marker-circle {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .content-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .item-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+
+        .item-text {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .audio-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 2px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        html.dark .audio-btn {
+            background: rgba(51, 65, 85, 0.8);
+            border-color: rgba(71, 85, 105, 0.6);
+        }
+
+        .audio-btn:hover {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .audio-btn:active {
+            transform: scale(0.95);
+        }
+
+        .outcome-item.speaking .audio-btn {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .static-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+        }
+
+        html.dark .static-icon {
+            color: #94a3b8;
+        }
+
+        .outcome-item.speaking .static-icon {
+            display: none;
+        }
+
+        .wave-container {
+            display: none;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .outcome-item.speaking .wave-container {
+            display: flex;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 14px;
+            background: white;
+            border-radius: 2px;
+            animation: waveGrowth 0.6s infinite ease-in-out;
+        }
+
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+
+        @keyframes waveGrowth {
+            0%, 100% { height: 6px; }
+            50% { height: 16px; }
+        }
+
+        @media (max-width: 1024px) {
+            body { padding: 2rem 1rem; overflow-y: auto; }
+            .main-title { font-size: 3rem; }
+            .header-section { margin-bottom: 3rem; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 1.5rem 1rem; }
+            .main-title { font-size: 2rem; }
+            .header-section { margin-bottom: 2rem; }
+            .outcome-item {
+                padding: 1.5rem 1.25rem;
+                gap: 1.25rem;
+            }
+            .item-text { font-size: 1.25rem; }
+            .marker-circle {
+                width: 48px;
+                height: 48px;
+                font-size: 1rem;
+            }
+            .audio-btn {
+                width: 40px;
+                height: 40px;
+            }
+            .outcomes-timeline::before {
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+
+<div class="slide-container">
+    <div class="header-section">
+        <div class="unit-badge">Learning Objectives</div>
+        <h1 class="main-title">
+            Today You Will <span class="highlight-gradient">Learn To...</span>
+        </h1>
+    </div>
+
+    <div class="outcomes-timeline">
+        <div class="outcome-item item-1">
+            <div class="marker-circle">01</div>
+            <div class="content-box">
+                <span class="item-label">Objective 01</span>
+                <p class="item-text">Say hello</p>
+            </div>
+            <div class="audio-btn" onclick="playAudio(0, this.parentElement)">
+                <svg class="static-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <div class="wave-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="outcome-item item-2">
+            <div class="marker-circle">02</div>
+            <div class="content-box">
+                <span class="item-label">Objective 02</span>
+                <p class="item-text">Say your name</p>
+            </div>
+            <div class="audio-btn" onclick="playAudio(1, this.parentElement)">
+                <svg class="static-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <div class="wave-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="outcome-item item-3">
+            <div class="marker-circle">03</div>
+            <div class="content-box">
+                <span class="item-label">Objective 03</span>
+                <p class="item-text">Say where you are from</p>
+            </div>
+            <div class="audio-btn" onclick="playAudio(2, this.parentElement)">
+                <svg class="static-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <div class="wave-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="outcome-item item-4">
+            <div class="marker-circle">04</div>
+            <div class="content-box">
+                <span class="item-label">Objective 04</span>
+                <p class="item-text">Say your job</p>
+            </div>
+            <div class="audio-btn" onclick="playAudio(3, this.parentElement)">
+                <svg class="static-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <div class="wave-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const audioTexts = [
+        "Say hello",
+        "Say your name",
+        "Say where you are from",
+        "Say your job"
+    ];
+
+    let currentItem = null;
+
+    function playAudio(index, itemElement) {
+        if (currentItem) {
+            currentItem.classList.remove('speaking');
+        }
+
+        window.speechSynthesis.cancel();
+
+        currentItem = itemElement;
+        itemElement.classList.add('speaking');
+
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(audioTexts[index]);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+
+            utterance.onend = () => {
+                if (currentItem === itemElement) {
+                    itemElement.classList.remove('speaking');
+                    currentItem = null;
+                }
+            };
+
+            utterance.onerror = () => {
+                if (currentItem === itemElement) {
+                    itemElement.classList.remove('speaking');
+                    currentItem = null;
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        } else {
+            setTimeout(() => {
+                if (currentItem === itemElement) {
+                    itemElement.classList.remove('speaking');
+                    currentItem = null;
+                }
+            }, 2000);
+        }
+    }
+
+    function stopAudio() {
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+        }
+        if (currentItem) {
+            currentItem.classList.remove('speaking');
+            currentItem = null;
+        }
+    }
+
+    window.setTheme = (mode) => {
+        if (mode === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+    };
+
+    window.stopSlideAudio = function() {
+        stopAudio();
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const tl = gsap.timeline({ delay: 0.2 });
+
+        tl.from(".header-section", { 
+            opacity: 0, 
+            y: -30, 
+            duration: 0.8, 
+            ease: "power4.out" 
+        })
+        .to(".outcomes-timeline::before", { 
+            opacity: 1, 
+            duration: 0.6 
+        }, "-=0.3")
+        .to(".outcome-item", {
+            opacity: 1,
+            x: 0,
+            duration: 0.7,
+            stagger: 0.15,
+            ease: "back.out(1.2)"
+        }, "-=0.4");
+    });
+</script>
+
+</body>
+</html>
